@@ -61,6 +61,27 @@ def record_memory(count):
         trace["memory_count"] = count
 
 
+def _token_count(value):
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def record_usage(model, usage):
+    """Record provider-reported token counts; missing usage stays unknown (None), never zero."""
+    trace = _current.get()
+    if trace is None or usage is None:
+        return
+    counts = {key: _token_count(getattr(usage, key, None))
+              for key in ("prompt_tokens", "completion_tokens", "total_tokens")}
+    if all(v is None for v in counts.values()):
+        return
+    trace["usage"] = {
+        "model": model[:64] if isinstance(model, str) else None,
+        "input_tokens": counts["prompt_tokens"],
+        "output_tokens": counts["completion_tokens"],
+        "total_tokens": counts["total_tokens"],
+    }
+
+
 def mark_delivery_failed():
     trace = _current.get()
     if trace is not None:
@@ -76,6 +97,7 @@ def request_trace(command, provider):
         "provider": provider if provider in PROVIDERS else "other",
         "status": "running", "search_state": "not_observed",
         "search_count": None, "source_count": None, "memory_count": None,
+        "usage": None,
         "delivery": "not_attempted", "stages": [],
     }
     root = _safe_call(_get_client(), "start_observation",

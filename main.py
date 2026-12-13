@@ -17,7 +17,7 @@ from hindsight_client_api.exceptions import ApiException
 from openai import AsyncOpenAI
 from subscription import SubscriptionAnswers
 from conversation import RecentConversation, contextual_query
-from observability import request_trace, stage, record_memory, record_search, mark_delivery_failed, flush
+from observability import request_trace, stage, record_memory, record_search, mark_delivery_failed, record_usage, flush
 
 log = logging.getLogger(__name__)
 HELP = (
@@ -406,6 +406,7 @@ class Bot(discord.Client):
             response = await self.ai.chat.completions.create(
                 model=self.model, messages=messages, max_completion_tokens=2000,
             )
+        record_usage(self.model, getattr(response, 'usage', None))
         answer = response.choices[0].message.content
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError('Empty model response')

@@ -125,6 +125,42 @@ class TraceTests(BotTraceCase):
             await runner.cleanup()
 
 
+class UsageTraceTests(BotTraceCase):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.bot.answer_provider = 'openai'
+        self.bot.model = 'synthetic-model'
+
+    def use_response(self, usage):
+        response = NS(choices=[NS(message=NS(content='synthetic-answer'))])
+        if usage is not None:
+            response.usage = usage
+        self.bot.ai = NS(chat=NS(completions=NS(create=AsyncMock(return_value=response))),
+                         close=AsyncMock())
+
+    async def test_reported_token_usage_is_logged(self):
+        self.use_response(NS(prompt_tokens=120, completion_tokens=30, total_tokens=150))
+        trace = await self.capture(message('!질문 hello'))
+        self.assertEqual(trace['usage'], {'model': 'synthetic-model', 'input_tokens': 120,
+                                          'output_tokens': 30, 'total_tokens': 150})
+
+    async def test_missing_usage_is_unknown_not_zero(self):
+        self.use_response(None)
+        trace = await self.capture(message('!질문 hello'))
+        self.assertIsNone(trace['usage'])
+        self.assertEqual(trace['status'], 'completed')
+
+    async def test_invalid_usage_values_are_not_recorded(self):
+        self.use_response(NS(prompt_tokens='secret', completion_tokens=-1, total_tokens=True))
+        trace = await self.capture(message('!질문 hello'))
+        self.assertIsNone(trace['usage'])
+
+    async def test_subscription_path_usage_stays_unknown(self):
+        self.bot.answer_provider = 'subscription'
+        trace = await self.capture(message('!질문 hello'))
+        self.assertIsNone(trace['usage'])
+
+
 class ContractTests(unittest.TestCase):
     def test_invalid_metadata_is_rejected(self):
         valid = {'version': 'subscription-search-v3', 'text': 'answer', 'search_count': 0, 'sources': []}
