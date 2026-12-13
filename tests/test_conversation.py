@@ -81,7 +81,8 @@ def handler_namespace():
                                AllowedMentions=NS(none=lambda: None)),
                      hashlib=hashlib, json=json, RecentConversation=RecentConversation,
                      contextual_query=contextual_query, stage=lambda *args: nullcontext(),
-                     record_memory=lambda *args: None, mark_delivery_failed=lambda: None,
+                     record_memory=lambda *args: None, record_usage=lambda *args: None,
+                     mark_delivery_failed=lambda: None,
                      log=logging.getLogger('offline-conversation-test'))
     exec(compile(ast.Module(body=selected, type_ignores=[]), str(source), 'exec'), namespace)
     return namespace
