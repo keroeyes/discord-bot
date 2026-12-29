@@ -64,6 +64,17 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(encoded), ['가'*4000, '버킷은 20L'])
         self.assertLessEqual(len(encoded), 6000)
 
+    async def test_default_model_replaces_retiring_gpt_4o(self):
+        with patch.dict(os.environ):
+            os.environ.pop('OPENAI_MODEL', None)
+            bot = Bot(self.ai, self.memory, intents=discord.Intents.default())
+        self.assertEqual(bot.model, 'gpt-6-luna')
+        await bot.close()
+        await self.bot.on_message(message('!질문 버킷'))
+        kwargs = self.ai.chat.completions.create.call_args.kwargs
+        self.assertEqual(kwargs['reasoning_effort'], 'none')
+        self.assertEqual(kwargs['max_completion_tokens'], 2000)
+
     async def asyncSetUp(self):
         self.env = patch.dict(os.environ, {'USER_COOLDOWN_SECONDS': '', 'ALLOWED_GUILD_IDS': '', 'PRIVATE_MEMORY_REPLIES': '', 'ANSWER_PROVIDER': ''})
         self.env.start()
