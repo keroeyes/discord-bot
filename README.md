@@ -46,7 +46,7 @@ Discord Developer Portal의 Message Content Intent가 활성화되어 있어야 
 | `DISCORD_TOKEN` | 기존 봇 토큰 (필수) |
 | `OPENAI_API_KEY` | `ANSWER_PROVIDER=openai`일 때 필수 |
 | `ANSWER_PROVIDER` | 기본 `openai`. `subscription`은 구독 일반 답변+웹 검색, `hindsight`는 기억 중심 Reflect (일반 질문에 비권장) |
-| `OPENAI_MODEL` | 선택 사항. 기본 `gpt-4o` |
+| `OPENAI_MODEL` | 선택 사항. 기본 `gpt-6-luna` (추론 끔, `reasoning_effort=none`). `gpt-4o`는 2027-01-14 API 종료 |
 | `HINDSIGHT_URL` | 실행 중인 Hindsight API 주소. 없으면 기존 질문 기능만 작동 |
 | `HINDSIGHT_API_KEY` | 해당 Hindsight 서버가 요구하는 인증 키 |
 | `PRIVATE_MEMORY_REPLIES` | 선택 사항. `true` 또는 `1`이면 서버의 기억검색·질문 결과를 요청자 DM으로 전송. 미설정 시 기존 채널 응답 |

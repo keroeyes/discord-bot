@@ -194,7 +194,7 @@ class Bot(discord.Client):
         if self.answer_provider in {'hindsight', 'subscription'} and not memory.enabled:
             raise ValueError('이 답변 경로에는 HINDSIGHT_URL이 필요합니다.')
         self.model = ('Hindsight / 서버 설정 모델' if self.answer_provider == 'hindsight'
-                      else os.getenv('OPENAI_MODEL', 'gpt-4o'))
+                      else os.getenv('OPENAI_MODEL', 'gpt-6-luna'))
         self.subscription = (SubscriptionAnswers(memory.url, memory.api_key, evidence_callback=record_search)
                              if self.answer_provider == 'subscription' else None)
         if self.subscription is not None:
@@ -405,6 +405,7 @@ class Bot(discord.Client):
         with stage('answer_generation'):
             response = await self.ai.chat.completions.create(
                 model=self.model, messages=messages, max_completion_tokens=2000,
+                reasoning_effort='none',
             )
         record_usage(self.model, getattr(response, 'usage', None))
         answer = response.choices[0].message.content
